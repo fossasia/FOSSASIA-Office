@@ -569,6 +569,11 @@ class Wpfaevent_Event_Dashboard_Data {
 	private function format_meta_datetime( $value ) {
 		if ( is_numeric( $value ) ) {
 			$timestamp = absint( $value );
+
+			// Return empty for zero timestamp (unset value).
+			if ( 0 === $timestamp ) {
+				return '';
+			}
 		} else {
 			$value = is_scalar( $value ) ? trim( (string) $value ) : '';
 
@@ -576,7 +581,12 @@ class Wpfaevent_Event_Dashboard_Data {
 				return '';
 			}
 
-			$date = date_create_immutable( $value, new DateTimeZone( 'UTC' ) );
+			try {
+				$date = date_create_immutable( $value, new DateTimeZone( 'UTC' ) );
+			} catch ( Exception $e ) {
+				// Handle malformed dates on PHP 8.3+ which throws DateMalformedStringException.
+				$date = false;
+			}
 
 			if ( false === $date ) {
 				return sanitize_text_field( $value );
@@ -589,7 +599,7 @@ class Wpfaevent_Event_Dashboard_Data {
 		$formatted = wp_date( $format, $timestamp );
 
 		// Add the zone only if the format does not already print one.
-		if ( ! preg_match( PHP_VERSION_ID >= 80000 ? '/[TeOPpcr]/' : '/[TeOPcr]/', preg_replace( '/\\\\./', '', $format ) ) ) {
+		if ( ! preg_match( PHP_VERSION_ID >= 80000 ? '/[TeOPpcrZ]/' : '/[TeOPcrZ]/', preg_replace( '/\\\\./', '', $format ) ) ) {
 			$formatted .= ' ' . wp_date( 'T', $timestamp );
 		}
 
