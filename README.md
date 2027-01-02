@@ -263,5 +263,5 @@ Before submitting:
 
 ## License
 
-Licensed under the **Apache License, Version 2.0**
+Licensed under the **GNU General Public License v2.0 or later (GPL-2.0-or-later)**
 Copyright © 2025 [FOSSASIA](https://fossasia.org)
